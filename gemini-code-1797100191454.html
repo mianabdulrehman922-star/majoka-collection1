@@ -1,0 +1,1532 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAJOKA COLLECTION | Luxury Pakistani Couture, Bridal & Fine Accessories</title>
+  <meta name="description" content="MAJOKA COLLECTION — Luxury Pakistani Formal Suits, Shalwar Qameez, Bridal Lehengas, Sarees, Haute Perfumery, Timepieces & Bespoke Wedding Hampers." />
+  
+  <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0B0B0D',
+            charcoal: '#141418',
+            ivory: '#FAF8F5',
+            champagne: '#C5A059',
+            goldlight: '#E2C785',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- React 18 & Babel Standalone (No Build Step Needed) -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #141418;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+    }
+    .font-editorial { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .img-zoom { transition: transform 0.85s cubic-bezier(0.16, 1, 0.3, 1); }
+    .group:hover .img-zoom { transform: scale(1.06); }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up { animation: fadeUp 0.6s ease-out forwards; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #141418; }
+    ::-webkit-scrollbar-thumb { background: #C5A059; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo } = React;
+
+    // =========================================================================
+    // 1. PRODUCTION-READY CONFIGURATION (DEMO_MODE SWITCH)
+    // =========================================================================
+    const APP_CONFIG = {
+      BRAND_NAME: 'MAJOKA COLLECTION',
+      TAGLINE: 'LAHORE • ISLAMABAD • KARACHI • LONDON',
+      DEMO_MODE: true, // Set to false when connecting Supabase/PostgreSQL backend
+      CURRENCY: 'PKR',
+      FREE_SHIPPING_THRESHOLD: 25000,
+      SUPPORT_PHONE: '+92 300 8492100',
+      SUPPORT_EMAIL: 'concierge@majokacollection.com',
+      API_ENDPOINTS: {
+        BASE_URL: '/api/v1',
+        SUPABASE_URL: '', // Add your Supabase Project URL here when going live
+        SUPABASE_ANON_KEY: '', // Add your Supabase Anon Key here when going live
+      },
+      PAYMENT_PROVIDERS: [
+        { id: 'cod', name: 'Cash on Delivery (COD)', badge: 'Nationwide Insured', enabled: true },
+        { id: 'jazzcash', name: 'JazzCash Mobile Wallet', badge: 'Instant Checkout', enabled: true },
+        { id: 'easypaisa', name: 'EasyPaisa Digital Account', badge: 'Instant Checkout', enabled: true },
+        { id: 'card', name: 'Visa / Mastercard (PayFast PK)', badge: '3D Secure', enabled: true },
+      ],
+      COURIERS: [
+        { id: 'tcs', name: 'TCS Express Gold', eta: '24–48 Hours', flatRate: 350 },
+        { id: 'leopards', name: 'Leopards Overnight', eta: '1–2 Business Days', flatRate: 300 },
+        { id: 'trax', name: 'TRAX Premium Logistics', eta: '2–3 Business Days', flatRate: 250 },
+        { id: 'postex', name: 'PostEx COD Priority', eta: '1–3 Business Days', flatRate: 280 },
+      ]
+    };
+
+    const formatPKR = (amount) => `PKR ${Number(amount || 0).toLocaleString('en-PK')}`;
+
+    // =========================================================================
+    // 2. CURATED LUXURY EDITORIAL MEDIA & DEMO SEED DATA
+    // =========================================================================
+    const EDITORIAL_MEDIA = {
+      heroMain: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1920&q=85',
+      heroSecondary: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1200&q=85',
+      mensLookbook: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=1200&q=85',
+      womensLookbook: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=1200&q=85',
+      bridalFeature: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=1200&q=85',
+      groomFeature: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=1200&q=85',
+    };
+
+    const CATEGORY_BANNERS = [
+      {
+        id: 'Men Formal Suits',
+        title: "Men's Formal & 3-Piece Suits",
+        subtitle: 'Italian Super 150s Wool & Bespoke Tailoring',
+        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'Shalwar Qameez & Waistcoats',
+        title: 'Shalwar Qameez & Waistcoats',
+        subtitle: 'Hand-Loomed Boski, Jamawar & Wash-n-Wear',
+        image: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'Bridal & Sarees',
+        title: 'Bridal Lehengas & Luxury Sarees',
+        subtitle: 'Zardozi, Dabka & Pure Tissue Silk Couture',
+        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'Maxi & Party Wear',
+        title: 'Evening Maxis & Party Couture',
+        subtitle: 'Hand-Embellished Chiffon & Velvet Ensembles',
+        image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'Perfumes & Jewellery',
+        title: 'Haute Perfumery, Watches & Jewellery',
+        subtitle: 'Oud Reserve Extrait, Chronographs & Kundan',
+        image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'Leather & Gift Hampers',
+        title: 'Leather Goods, Handbags & Hampers',
+        subtitle: 'Full-Grain Calfskin & Royal Wedding Gift Boxes',
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80',
+      }
+    ];
+
+    const DEMO_PRODUCTS = [
+      {
+        id: 'prod-01',
+        sku: 'MJK-MS-101',
+        name: 'The Sovereign Midnight 3-Piece Tuxedo Suit',
+        category: 'Men Formal Suits',
+        price: 48500,
+        comparePrice: 56000,
+        badge: 'Bestseller',
+        fabric: '100% Super 150s Merino Wool • Silk Satin Lapel',
+        description: 'Architectural peak-lapel three-piece tuxedo crafted in dark obsidian wool with hand-basted canvas chest construction and horn buttons.',
+        image: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=900&q=85',
+        sizes: ['38', '40', '42', '44', 'Custom'],
+        stock: 14,
+      },
+      {
+        id: 'prod-02',
+        sku: 'MJK-MS-102',
+        name: 'Savile Espresso Double-Breasted Suit',
+        category: 'Men Formal Suits',
+        price: 44000,
+        comparePrice: null,
+        badge: 'New Season',
+        fabric: 'Italian Worsted Wool-Cashmere Blend',
+        description: 'Six-button double-breasted silhouette in rich espresso brown, paired with pleated trousers and Bemberg cupro lining.',
+        image: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=85',
+        sizes: ['38', '40', '42', '44'],
+        stock: 9,
+      },
+      {
+        id: 'prod-03',
+        sku: 'MJK-SQ-201',
+        name: 'Nawab Ivory Pure Boski Shalwar Qameez',
+        category: 'Shalwar Qameez & Waistcoats',
+        price: 28500,
+        comparePrice: 32000,
+        badge: 'Heritage Classic',
+        fabric: '8-Pound Pure Mulberry Silk Boski',
+        description: 'Lustrous champagne-ivory Boski ensemble featuring subtle tonal resham placket embroidery and mother-of-pearl collar studs.',
+        image: 'https://images.unsplash.com/photo-1593030761757-71fae45fa0e7?auto=format&fit=crop&w=900&q=85',
+        sizes: ['S', 'M', 'L', 'XL', 'Unstitched'],
+        stock: 18,
+      },
+      {
+        id: 'prod-04',
+        sku: 'MJK-SQ-202',
+        name: 'Zafarani Hand-Woven Jamawar Waistcoat',
+        category: 'Shalwar Qameez & Waistcoats',
+        price: 19500,
+        comparePrice: null,
+        badge: 'Artisan Piece',
+        fabric: 'Banarasi Silk Jamawar • Antique Brass Buttons',
+        description: 'Regal black and antique-gold woven Jamawar waistcoat tailored to layer effortlessly over crisp black or ivory kurtas.',
+        image: 'https://images.unsplash.com/photo-1617137968427-85924c800a22?auto=format&fit=crop&w=900&q=85',
+        sizes: ['S', 'M', 'L', 'XL'],
+        stock: 12,
+      },
+      {
+        id: 'prod-05',
+        sku: 'MJK-BR-301',
+        name: 'Maharani Crimson Zardozi Bridal Lehenga',
+        category: 'Bridal & Sarees',
+        price: 245000,
+        comparePrice: 280000,
+        badge: 'Bridal Couture',
+        fabric: 'Pure Raw Silk • Hand-Worked Dabka & Naqshi',
+        description: 'Heirloom bridal lehenga choli with a 16-kali crimson raw silk flare, double organza dupatta, and 480 hours of hand zardozi.',
+        image: 'https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=85',
+        sizes: ['XS', 'S', 'M', 'L', 'Made-to-Measure'],
+        stock: 4,
+      },
+      {
+        id: 'prod-06',
+        sku: 'MJK-BR-302',
+        name: 'Chandni Champagne Tissue Silk Saree',
+        category: 'Bridal & Sarees',
+        price: 68000,
+        comparePrice: 75000,
+        badge: 'Limited Edition',
+        fabric: 'Hand-Loomed Zari Tissue Silk',
+        description: 'Fluid liquid-gold tissue silk saree finished with scalloped Swarovski crystal borders and a hand-embroidered raw silk blouse.',
+        image: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=900&q=85',
+        sizes: ['Standard Drape + Blouse'],
+        stock: 7,
+      },
+      {
+        id: 'prod-07',
+        sku: 'MJK-MX-401',
+        name: 'Nocturne Obsidian Velvet Evening Maxi',
+        category: 'Maxi & Party Wear',
+        price: 54000,
+        comparePrice: null,
+        badge: 'Evening Edit',
+        fabric: 'Pure Micro-Silk Velvet • Tilla Work',
+        description: 'Floor-sweeping obsidian velvet pishwas maxi adorned with antique gold tilla motifs along the neckline and hemline.',
+        image: 'https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=85',
+        sizes: ['XS', 'S', 'M', 'L'],
+        stock: 11,
+      },
+      {
+        id: 'prod-08',
+        sku: 'MJK-MX-402',
+        name: 'Aurelia Rose-Gold Embellished Gown',
+        category: 'Maxi & Party Wear',
+        price: 49500,
+        comparePrice: 55000,
+        badge: 'Festive Favorite',
+        fabric: 'Pure Crinkle Chiffon • Pearl & Cutdana',
+        description: 'Ethereal champagne-blush evening gown hand-encrusted with freshwater pearls and Japanese cutdana beads.',
+        image: 'https://images.unsplash.com/photo-1583391733956-6c78276477e2?auto=format&fit=crop&w=900&q=85',
+        sizes: ['XS', 'S', 'M', 'L'],
+        stock: 10,
+      },
+      {
+        id: 'prod-09',
+        sku: 'MJK-PF-501',
+        name: 'Majoka Oud Royale Extrait de Parfum (100ml)',
+        category: 'Perfumes & Jewellery',
+        price: 16500,
+        comparePrice: null,
+        badge: 'Signature Scent',
+        fabric: '32% Extrait Concentration • Cambodian Oud & Saffron',
+        description: 'Deep unisex elixir blending aged Cambodian agarwood, Kashmiri saffron, smoked ambergris, and Damask rose.',
+        image: 'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=900&q=85',
+        sizes: ['50ml', '100ml'],
+        stock: 25,
+      },
+      {
+        id: 'prod-10',
+        sku: 'MJK-PF-502',
+        name: 'Velvet Jasmine & Neroli Women Parfum (100ml)',
+        category: 'Perfumes & Jewellery',
+        price: 14800,
+        comparePrice: 17000,
+        badge: 'Atelier Scent',
+        fabric: 'Eau de Parfum Intense • Night-Blooming Jasmine',
+        description: 'Luminous floral-oriental fragrance pairing Lahore sambac jasmine, Tunisian neroli, vanilla bean, and white musk.',
+        image: 'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=900&q=85',
+        sizes: ['100ml'],
+        stock: 22,
+      },
+      {
+        id: 'prod-11',
+        sku: 'MJK-WT-503',
+        name: 'Majoka Geneva Gold-Plated Skeleton Automatic',
+        category: 'Perfumes & Jewellery',
+        price: 62000,
+        comparePrice: 70000,
+        badge: 'Collector Piece',
+        fabric: 'Sapphire Crystal • 18K Gold PVD • Alligator Strap',
+        description: 'Exhibition-dial automatic dress wristwatch featuring 42-hour power reserve, brushed champagne bezel, and deployment clasp.',
+        image: 'https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=900&q=85',
+        sizes: ['40mm Case'],
+        stock: 6,
+      },
+      {
+        id: 'prod-12',
+        sku: 'MJK-JW-504',
+        name: 'Imperial Jadau & Emerald Cuff Bracelet Set',
+        category: 'Perfumes & Jewellery',
+        price: 24500,
+        comparePrice: null,
+        badge: 'Handcrafted',
+        fabric: '22K Gold-Plated Sterling Silver • Polki & Emeralds',
+        description: 'Artisanal heritage cuff bracelet paired with an adjustable signet cocktail ring set with uncut polki stones.',
+        image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?auto=format&fit=crop&w=900&q=85',
+        sizes: ['Adjustable'],
+        stock: 15,
+      },
+      {
+        id: 'prod-13',
+        sku: 'MJK-LT-601',
+        name: 'Florence Hand-Burnished Calfskin Oxford Shoes',
+        category: 'Leather & Gift Hampers',
+        price: 26000,
+        comparePrice: 29500,
+        badge: 'Goodyear Welted',
+        fabric: 'Full-Grain Italian Calfskin • Leather Sole',
+        description: 'Whole-cut black-espresso patina Oxford dress shoes crafted with Goodyear welt construction for lifetime durability.',
+        image: 'https://images.unsplash.com/photo-1614252235316-8c857d38b5f4?auto=format&fit=crop&w=900&q=85',
+        sizes: ['40', '41', '42', '43', '44'],
+        stock: 16,
+      },
+      {
+        id: 'prod-14',
+        sku: 'MJK-LT-602',
+        name: 'Executive Full-Grain Wallet & Reversible Belt Box',
+        category: 'Leather & Gift Hampers',
+        price: 15500,
+        comparePrice: null,
+        badge: 'Gift Favorite',
+        fabric: 'Saffiano & Smooth Nappa Leather • Brushed Gold Buckle',
+        description: 'RFID-shielded bifold wallet paired with a reversible black/tan calfskin dress belt in a velvet presentation case.',
+        image: 'https://images.unsplash.com/photo-1627123424574-724758594e93?auto=format&fit=crop&w=900&q=85',
+        sizes: ['32–38 Adjustable'],
+        stock: 20,
+      },
+      {
+        id: 'prod-15',
+        sku: 'MJK-HB-603',
+        name: 'Lady Majoka Structured Top-Handle Handbag & Shades',
+        category: 'Leather & Gift Hampers',
+        price: 38500,
+        comparePrice: 43000,
+        badge: 'Iconic Accessory',
+        fabric: 'Box Calfskin Leather • Polarized Acetate Frames',
+        description: 'Architectural ivory-champagne top-handle leather handbag paired with gold-trimmed tortoiseshell polarized sunglasses.',
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85',
+        sizes: ['Medium'],
+        stock: 8,
+      },
+      {
+        id: 'prod-16',
+        sku: 'MJK-HM-604',
+        name: 'Royal Nikah & Wedding Trousseau Luxury Hamper',
+        category: 'Leather & Gift Hampers',
+        price: 42000,
+        comparePrice: 48000,
+        badge: 'Bespoke Gifting',
+        fabric: 'Velvet Keepsake Trunk • Oud, Silk Stole, Cufflinks & Dates',
+        description: 'Curated luxury wedding gift box containing Oud Royale 100ml, pure pashmina stole, gold cufflinks, brass candle & Ajwa dates.',
+        image: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=900&q=85',
+        sizes: ['Grand Trunk'],
+        stock: 10,
+      }
+    ];
+
+    const COMPLETE_LOOK_BUNDLES = [
+      {
+        id: 'look-groom',
+        title: 'The Royal Barat Groom Ensemble',
+        subtitle: 'Complete 3-Piece Formal Wardrobe & Scent Pairing',
+        heroImage: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?auto=format&fit=crop&w=1000&q=85',
+        productIds: ['prod-01', 'prod-13', 'prod-09']
+      },
+      {
+        id: 'look-bridal',
+        title: 'The Walima Soirée Couture Edit',
+        subtitle: 'Champagne Tissue Saree, Structured Bag & Floral Parfum',
+        heroImage: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=1000&q=85',
+        productIds: ['prod-06', 'prod-15', 'prod-10']
+      }
+    ];
+
+    const PROMO_CODES = {
+      MAJOKA10: { type: 'percent', value: 10, label: '10% Boutique Privilege' },
+      EID20: { type: 'percent', value: 20, label: '20% Festive Couture Tier' },
+      WELCOME1500: { type: 'flat', value: 1500, label: 'PKR 1,500 First Order Gift' }
+    };
+
+    // =========================================================================
+    // 3. MODULAR DATA & STORAGE SERVICE LAYER (SWAP TO SUPABASE LATER)
+    // =========================================================================
+    const STORAGE_KEYS = {
+      PRODUCTS: 'majoka_live_products_v1',
+      CART: 'majoka_live_cart_v1',
+      WISHLIST: 'majoka_live_wishlist_v1',
+      ORDERS: 'majoka_live_orders_v1',
+    };
+
+    const storageAdapter = {
+      get(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch {
+          return fallback;
+        }
+      },
+      set(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (err) {
+          console.warn('Storage write skipped:', err);
+        }
+      }
+    };
+
+    // =========================================================================
+    // 4. MAIN APPLICATION COMPONENT
+    // =========================================================================
+    function MajokaStorefront() {
+      const [activeView, setActiveView] = useState('store'); // store | orders | admin | blueprint
+      const [products, setProducts] = useState(() => storageAdapter.get(STORAGE_KEYS.PRODUCTS, DEMO_PRODUCTS));
+      const [cart, setCart] = useState(() => storageAdapter.get(STORAGE_KEYS.CART, []));
+      const [wishlist, setWishlist] = useState(() => storageAdapter.get(STORAGE_KEYS.WISHLIST, ['prod-05', 'prod-09']));
+      const [orders, setOrders] = useState(() => storageAdapter.get(STORAGE_KEYS.ORDERS, [
+        {
+          id: 'MJK-2026-8841',
+          createdAt: '2026-12-10 19:40',
+          customer: { name: 'Zainab Tariq', phone: '+92 321 4409123', city: 'Lahore', address: 'House 14-B, Block K, Gulberg III, Lahore' },
+          items: [{ id: 'prod-06', name: 'Chandni Champagne Tissue Silk Saree', sku: 'MJK-BR-302', size: 'Standard Drape + Blouse', qty: 1, price: 68000, image: DEMO_PRODUCTS[5].image }],
+          subtotal: 68000,
+          discount: 0,
+          shippingFee: 0,
+          total: 68000,
+          paymentMethod: 'Cash on Delivery (COD)',
+          courier: 'TCS Express Gold',
+          trackingNumber: 'TCS-PK-9928410',
+          status: 'Out for Delivery'
+        }
+      ]));
+
+      const [selectedCategory, setSelectedCategory] = useState('All');
+      const [searchQuery, setSearchQuery] = useState('');
+      const [sortBy, setSortBy] = useState('featured');
+      const [quickViewProduct, setQuickViewProduct] = useState(null);
+      const [quickViewSize, setQuickViewSize] = useState('');
+      const [cartOpen, setCartOpen] = useState(false);
+      const [wishlistOpen, setWishlistOpen] = useState(false);
+      const [checkoutOpen, setCheckoutOpen] = useState(false);
+      const [toast, setToast] = useState(null);
+
+      // Promo & Checkout State
+      const [promoInput, setPromoInput] = useState('');
+      const [appliedPromo, setAppliedPromo] = useState(null);
+      const [checkoutForm, setCheckoutForm] = useState({
+        name: '',
+        phone: '',
+        email: '',
+        city: 'Lahore',
+        address: '',
+        paymentId: 'cod',
+        courierId: 'tcs',
+        notes: ''
+      });
+
+      // Persist changes to storage layer
+      useEffect(() => storageAdapter.set(STORAGE_KEYS.PRODUCTS, products), [products]);
+      useEffect(() => storageAdapter.set(STORAGE_KEYS.CART, cart), [cart]);
+      useEffect(() => storageAdapter.set(STORAGE_KEYS.WISHLIST, wishlist), [wishlist]);
+      useEffect(() => storageAdapter.set(STORAGE_KEYS.ORDERS, orders), [orders]);
+
+      const notify = (msg) => {
+        setToast(msg);
+        setTimeout(() => setToast(null), 3200);
+      };
+
+      const categories = ['All', ...CATEGORY_BANNERS.map(c => c.id)];
+
+      const filteredProducts = useMemo(() => {
+        return products
+          .filter(p => selectedCategory === 'All' || p.category === selectedCategory)
+          .filter(p => {
+            if (!searchQuery.trim()) return true;
+            const q = searchQuery.toLowerCase();
+            return p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+          })
+          .sort((a, b) => {
+            if (sortBy === 'price-asc') return a.price - b.price;
+            if (sortBy === 'price-desc') return b.price - a.price;
+            return 0;
+          });
+      }, [products, selectedCategory, searchQuery, sortBy]);
+
+      const addToCart = (product, chosenSize = null, qty = 1) => {
+        const size = chosenSize || product.sizes[0];
+        setCart(prev => {
+          const idx = prev.findIndex(item => item.id === product.id && item.size === size);
+          if (idx > -1) {
+            const updated = [...prev];
+            updated[idx].qty += qty;
+            return updated;
+          }
+          return [...prev, {
+            id: product.id,
+            sku: product.sku,
+            name: product.name,
+            price: product.price,
+            image: product.image,
+            size,
+            qty
+          }];
+        });
+        notify(`Added "${product.name}" (${size}) to Shopping Bag`);
+      };
+
+      const addBundleToCart = (productIds) => {
+        productIds.forEach(pid => {
+          const prod = products.find(p => p.id === pid);
+          if (prod) addToCart(prod, prod.sizes[0], 1);
+        });
+        setCartOpen(true);
+      };
+
+      const toggleWishlist = (productId) => {
+        setWishlist(prev => prev.includes(productId) ? prev.filter(id => id !== productId) : [...prev, productId]);
+      };
+
+      const cartSubtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const promoDiscount = useMemo(() => {
+        if (!appliedPromo) return 0;
+        if (appliedPromo.type === 'percent') return Math.round(cartSubtotal * (appliedPromo.value / 100));
+        return Math.min(cartSubtotal, appliedPromo.value);
+      }, [appliedPromo, cartSubtotal]);
+
+      const selectedCourier = APP_CONFIG.COURIERS.find(c => c.id === checkoutForm.courierId) || APP_CONFIG.COURIERS[0];
+      const shippingFee = cartSubtotal === 0 || (cartSubtotal - promoDiscount) >= APP_CONFIG.FREE_SHIPPING_THRESHOLD ? 0 : selectedCourier.flatRate;
+      const grandTotal = Math.max(0, cartSubtotal - promoDiscount + shippingFee);
+
+      const handleApplyPromo = () => {
+        const code = promoInput.trim().toUpperCase();
+        if (PROMO_CODES[code]) {
+          setAppliedPromo({ code, ...PROMO_CODES[code] });
+          notify(`Privilege Code ${code} Applied`);
+        } else {
+          notify('Invalid code. Try MAJOKA10, EID20, or WELCOME1500');
+        }
+      };
+
+      const handlePlaceOrder = (e) => {
+        e.preventDefault();
+        if (!checkoutForm.name || !checkoutForm.phone || !checkoutForm.address) {
+          notify('Please enter recipient name, phone number, and delivery address.');
+          return;
+        }
+        const paymentObj = APP_CONFIG.PAYMENT_PROVIDERS.find(p => p.id === checkoutForm.paymentId);
+        const newOrder = {
+          id: `MJK-2026-${Math.floor(1000 + Math.random() * 9000)}`,
+          createdAt: new Date().toLocaleString('en-PK'),
+          customer: {
+            name: checkoutForm.name,
+            phone: checkoutForm.phone,
+            email: checkoutForm.email,
+            city: checkoutForm.city,
+            address: checkoutForm.address,
+          },
+          items: [...cart],
+          subtotal: cartSubtotal,
+          discount: promoDiscount,
+          shippingFee,
+          total: grandTotal,
+          paymentMethod: paymentObj ? paymentObj.name : 'Cash on Delivery',
+          courier: selectedCourier.name,
+          trackingNumber: `${selectedCourier.id.toUpperCase()}-PK-${Math.floor(1000000 + Math.random() * 9000000)}`,
+          status: 'Confirmed & Preparing'
+        };
+
+        // Deduct inventory stock
+        setProducts(prev => prev.map(p => {
+          const orderedQty = cart.filter(c => c.id === p.id).reduce((s, c) => s + c.qty, 0);
+          return orderedQty > 0 ? { ...p, stock: Math.max(0, p.stock - orderedQty) } : p;
+        }));
+
+        setOrders(prev => [newOrder, ...prev]);
+        setCart([]);
+        setAppliedPromo(null);
+        setCheckoutOpen(false);
+        setCartOpen(false);
+        setActiveView('orders');
+        notify(`Order ${newOrder.id} Confirmed! Waybill Generated.`);
+      };
+
+      const updateOrderStatus = (orderId, nextStatus) => {
+        setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: nextStatus } : o));
+        notify(`Order ${orderId} updated to "${nextStatus}"`);
+      };
+
+      const updateProductStock = (productId, newStock) => {
+        setProducts(prev => prev.map(p => p.id === productId ? { ...p, stock: Math.max(0, Number(newStock) || 0) } : p));
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
+          {/* Toast Notification */}
+          {toast && (
+            <div className="fixed bottom-6 right-6 z-50 bg-obsidian text-ivory border border-champagne px-5 py-3.5 shadow-2xl flex items-center gap-3 animate-fade-up">
+              <span className="w-2 h-2 rounded-full bg-champagne"></span>
+              <span className="text-xs tracking-wider uppercase font-medium">{toast}</span>
+            </div>
+          )}
+
+          {/* Top Announcement Bar */}
+          <div className="bg-obsidian text-ivory text-[11px] tracking-[0.2em] uppercase py-2.5 px-4 text-center border-b border-white/10">
+            <span>Complimentary Insured Nationwide Delivery Above PKR 25,000 • Privilege Code: </span>
+            <strong className="text-champagne">MAJOKA10</strong>
+            <span className="hidden md:inline text-white/60 ml-3">| {APP_CONFIG.DEMO_MODE ? 'ARCHITECTED LIVE-READY BUILD' : 'LIVE PRODUCTION'}</span>
+          </div>
+
+          {/* Main Navigation Header */}
+          <header className="sticky top-0 z-40 bg-obsidian/95 backdrop-blur-md text-ivory border-b border-white/10">
+            <div className="max-w-7xl mx-auto px-4 sm:px-8 h-20 flex items-center justify-between gap-4">
+              {/* Brand Wordmark */}
+              <button onClick={() => { setActiveView('store'); setSelectedCategory('All'); }} className="text-left group">
+                <div className="font-editorial text-2xl sm:text-3xl tracking-[0.18em] font-semibold text-ivory group-hover:text-champagne transition">
+                  MAJOKA
+                </div>
+                <div className="text-[9px] tracking-[0.36em] uppercase text-champagne -mt-1">
+                  COLLECTION
+                </div>
+              </button>
+
+              {/* Center Navigation */}
+              <nav className="hidden lg:flex items-center gap-7 text-xs tracking-[0.16em] uppercase">
+                <button onClick={() => setActiveView('store')} className={`py-1 border-b transition ${activeView === 'store' ? 'border-champagne text-champagne' : 'border-transparent text-ivory/80 hover:text-ivory'}`}>
+                  Boutique
+                </button>
+                <button onClick={() => { setActiveView('store'); setSelectedCategory('Men Formal Suits'); document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-ivory/80 hover:text-champagne transition">
+                  Men's Couture
+                </button>
+                <button onClick={() => { setActiveView('store'); setSelectedCategory('Bridal & Sarees'); document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-ivory/80 hover:text-champagne transition">
+                  Bridal & Women
+                </button>
+                <button onClick={() => setActiveView('orders')} className={`py-1 border-b transition ${activeView === 'orders' ? 'border-champagne text-champagne' : 'border-transparent text-ivory/80 hover:text-ivory'}`}>
+                  Orders ({orders.length})
+                </button>
+                <button onClick={() => setActiveView('admin')} className={`py-1 border-b transition ${activeView === 'admin' ? 'border-champagne text-champagne' : 'border-transparent text-ivory/80 hover:text-ivory'}`}>
+                  Admin Suite
+                </button>
+                <button onClick={() => setActiveView('blueprint')} className={`py-1 border-b transition ${activeView === 'blueprint' ? 'border-champagne text-champagne' : 'border-transparent text-ivory/80 hover:text-ivory'}`}>
+                  Go-Live Guide
+                </button>
+              </nav>
+
+              {/* Right Actions */}
+              <div className="flex items-center gap-3 sm:gap-5">
+                <button onClick={() => setWishlistOpen(true)} className="relative text-xs tracking-widest uppercase text-ivory/85 hover:text-champagne transition px-2 py-1">
+                  Wishlist
+                  {wishlist.length > 0 && (
+                    <span className="ml-1.5 bg-champagne text-obsidian text-[10px] font-bold px-1.5 py-0.5 rounded-full">
+                      {wishlist.length}
+                    </span>
+                  )}
+                </button>
+                <button onClick={() => setCartOpen(true)} className="bg-champagne text-obsidian hover:bg-goldlight transition px-4 py-2.5 text-xs font-semibold tracking-[0.15em] uppercase">
+                  Bag ({cart.reduce((s, i) => s + i.qty, 0)})
+                </button>
+              </div>
+            </div>
+
+            {/* Mobile Sub-Navigation */}
+            <div className="lg:hidden flex items-center justify-around border-t border-white/10 py-2 text-[11px] uppercase tracking-wider bg-obsidian">
+              <button onClick={() => setActiveView('store')} className={activeView === 'store' ? 'text-champagne font-semibold' : 'text-ivory/75'}>Boutique</button>
+              <button onClick={() => setActiveView('orders')} className={activeView === 'orders' ? 'text-champagne font-semibold' : 'text-ivory/75'}>Orders ({orders.length})</button>
+              <button onClick={() => setActiveView('admin')} className={activeView === 'admin' ? 'text-champagne font-semibold' : 'text-ivory/75'}>Admin</button>
+              <button onClick={() => setActiveView('blueprint')} className={activeView === 'blueprint' ? 'text-champagne font-semibold' : 'text-ivory/75'}>Go-Live</button>
+            </div>
+          </header>
+
+          {/* ===================================================================== */}
+          {/* VIEW 1: LUXURY EDITORIAL STOREFRONT                                   */}
+          {/* ===================================================================== */}
+          {activeView === 'store' && (
+            <main className="flex-1">
+              {/* Cinematic Hero Banner */}
+              <section className="relative bg-obsidian text-ivory min-h-[84vh] flex items-center overflow-hidden">
+                <img
+                  src={EDITORIAL_MEDIA.heroMain}
+                  alt="MAJOKA COLLECTION Luxury Campaign"
+                  className="absolute inset-0 w-full h-full object-cover opacity-50 scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-r from-obsidian via-obsidian/80 to-transparent"></div>
+
+                <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-8 py-20 grid lg:grid-cols-12 gap-12 items-center w-full">
+                  <div className="lg:col-span-7 space-y-6">
+                    <p className="text-champagne text-xs tracking-[0.35em] uppercase font-medium">
+                      Autumn / Winter Couture & Bridal Atelier
+                    </p>
+                    <h1 className="font-editorial text-5xl sm:text-6xl lg:text-7xl leading-[1.04] font-normal">
+                      Where Heritage <span className="italic text-champagne">Craftsmanship</span> Meets Modern Sovereignty.
+                    </h1>
+                    <p className="text-ivory/80 text-base sm:text-lg max-w-xl leading-relaxed font-light">
+                      Discover hand-tailored Italian wool three-piece suits, pure mulberry Boski shalwar qameez, heirloom zardozi bridal lehengas, extrat de parfum, and Swiss-inspired dress timepieces.
+                    </p>
+                    <div className="pt-3 flex flex-wrap gap-4">
+                      <a href="#catalog-section" className="bg-champagne text-obsidian hover:bg-goldlight transition px-8 py-4 text-xs font-semibold tracking-[0.2em] uppercase">
+                        Explore The Collection
+                      </a>
+                      <a href="#bridal-atelier" className="border border-ivory/40 text-ivory hover:border-champagne hover:text-champagne transition px-8 py-4 text-xs font-semibold tracking-[0.2em] uppercase">
+                        Bridal & Groom Atelier
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Secondary Campaign Frame */}
+                  <div className="hidden lg:block lg:col-span-5">
+                    <div className="relative border border-champagne/40 p-3 bg-obsidian/60 backdrop-blur-sm">
+                      <img
+                        src={EDITORIAL_MEDIA.heroSecondary}
+                        alt="Majoka Couture Saree"
+                        className="w-full h-[470px] object-cover"
+                      />
+                      <div className="pt-3 flex items-center justify-between text-xs tracking-widest uppercase text-ivory/80">
+                        <span>Chandni Tissue Silk Edition</span>
+                        <span className="text-champagne">Lahore Atelier</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Split Men's & Women's Editorial Lookbooks */}
+              <section className="max-w-7xl mx-auto px-4 sm:px-8 py-20">
+                <div className="grid md:grid-cols-2 gap-8">
+                  <div onClick={() => { setSelectedCategory('Men Formal Suits'); document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="group relative h-[520px] overflow-hidden cursor-pointer bg-obsidian">
+                    <img src={EDITORIAL_MEDIA.mensLookbook} alt="Gentleman Wardrobe" className="w-full h-full object-cover opacity-80 img-zoom" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+                    <div className="absolute bottom-8 left-8 right-8 text-ivory">
+                      <p className="text-champagne text-xs tracking-[0.28em] uppercase mb-2">Sartorial Excellence</p>
+                      <h2 className="font-editorial text-4xl mb-3">The Gentleman's Wardrobe</h2>
+                      <span className="inline-block border-b border-champagne pb-1 text-xs tracking-[0.2em] uppercase group-hover:text-champagne transition">
+                        Shop Suits, Boski & Waistcoats →
+                      </span>
+                    </div>
+                  </div>
+
+                  <div onClick={() => { setSelectedCategory('Bridal & Sarees'); document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }); }} className="group relative h-[520px] overflow-hidden cursor-pointer bg-obsidian">
+                    <img src={EDITORIAL_MEDIA.womensLookbook} alt="Women Haute Couture" className="w-full h-full object-cover opacity-80 img-zoom" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent"></div>
+                    <div className="absolute bottom-8 left-8 right-8 text-ivory">
+                      <p className="text-champagne text-xs tracking-[0.28em] uppercase mb-2">Haute Couture</p>
+                      <h2 className="font-editorial text-4xl mb-3">Women's Bridal & Evening Edit</h2>
+                      <span className="inline-block border-b border-champagne pb-1 text-xs tracking-[0.2em] uppercase group-hover:text-champagne transition">
+                        Shop Bridal, Sarees & Maxis →
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Six Department Category Banners */}
+              <section className="bg-obsidian text-ivory py-20 px-4 sm:px-8">
+                <div className="max-w-7xl mx-auto">
+                  <div className="text-center max-w-2xl mx-auto mb-14">
+                    <p className="text-champagne text-xs tracking-[0.3em] uppercase mb-2">Curated Departments</p>
+                    <h2 className="font-editorial text-4xl sm:text-5xl">Explore By Maison House</h2>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {CATEGORY_BANNERS.map(cat => (
+                      <div
+                        key={cat.id}
+                        onClick={() => { setSelectedCategory(cat.id); document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }); }}
+                        className="group relative h-80 overflow-hidden cursor-pointer border border-white/10"
+                      >
+                        <img src={cat.image} alt={cat.title} className="w-full h-full object-cover opacity-70 img-zoom" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/45 to-transparent"></div>
+                        <div className="absolute bottom-6 left-6 right-6">
+                          <p className="text-champagne text-[11px] tracking-[0.2em] uppercase mb-1">{cat.subtitle}</p>
+                          <h3 className="font-editorial text-2xl text-ivory group-hover:text-champagne transition">{cat.title}</h3>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+
+              {/* Main Product Catalog Grid */}
+              <section id="catalog-section" className="max-w-7xl mx-auto px-4 sm:px-8 py-20">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 border-b border-charcoal/15 pb-6">
+                  <div>
+                    <p className="text-champagne text-xs tracking-[0.3em] uppercase mb-1">The Vault</p>
+                    <h2 className="font-editorial text-4xl sm:text-5xl text-obsidian">Signature Creations</h2>
+                  </div>
+
+                  {/* Search & Sort Controls */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <input
+                      type="text"
+                      value={searchQuery}
+                      onChange={e => setSearchQuery(e.target.value)}
+                      placeholder="Search product or SKU..."
+                      className="bg-white border border-charcoal/20 px-4 py-2.5 text-xs focus:outline-none focus:border-champagne w-56"
+                    />
+                    <select
+                      value={sortBy}
+                      onChange={e => setSortBy(e.target.value)}
+                      className="bg-white border border-charcoal/20 px-4 py-2.5 text-xs focus:outline-none focus:border-champagne"
+                    >
+                      <option value="featured">Sort: Featured</option>
+                      <option value="price-asc">Price: Low to High</option>
+                      <option value="price-desc">Price: High to Low</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Category Filter Pills */}
+                <div className="flex items-center gap-2 overflow-x-auto pb-6 mb-6">
+                  {categories.map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setSelectedCategory(cat)}
+                      className={`whitespace-nowrap px-4 py-2 text-xs tracking-[0.14em] uppercase transition border ${
+                        selectedCategory === cat
+                          ? 'bg-obsidian text-champagne border-obsidian font-semibold'
+                          : 'bg-white text-charcoal/80 border-charcoal/15 hover:border-champagne'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Product Cards */}
+                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                  {filteredProducts.map(product => {
+                    const isSaved = wishlist.includes(product.id);
+                    return (
+                      <div key={product.id} className="group bg-white border border-charcoal/10 flex flex-col justify-between hover:border-champagne/70 transition shadow-sm">
+                        <div>
+                          <div className="relative h-80 overflow-hidden bg-obsidian">
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              className="w-full h-full object-cover img-zoom cursor-pointer"
+                              onClick={() => { setQuickViewProduct(product); setQuickViewSize(product.sizes[0]); }}
+                            />
+                            {product.badge && (
+                              <span className="absolute top-3 left-3 bg-obsidian/90 text-champagne text-[10px] tracking-[0.18em] uppercase px-3 py-1 border border-champagne/40">
+                                {product.badge}
+                              </span>
+                            )}
+                            <button
+                              onClick={() => toggleWishlist(product.id)}
+                              title="Save to Wishlist"
+                              className={`absolute top-3 right-3 w-8 h-8 flex items-center justify-center text-sm transition ${
+                                isSaved ? 'bg-champagne text-obsidian' : 'bg-obsidian/75 text-ivory hover:bg-champagne hover:text-obsidian'
+                              }`}
+                            >
+                              {isSaved ? '♥' : '♡'}
+                            </button>
+                            <button
+                              onClick={() => { setQuickViewProduct(product); setQuickViewSize(product.sizes[0]); }}
+                              className="absolute bottom-0 inset-x-0 bg-obsidian/90 text-ivory text-[11px] tracking-[0.2em] uppercase py-2.5 opacity-0 group-hover:opacity-100 transition"
+                            >
+                              Quick View & Details
+                            </button>
+                          </div>
+
+                          <div className="p-5">
+                            <div className="flex items-center justify-between text-[10px] tracking-widest uppercase text-charcoal/50 mb-1">
+                              <span>{product.category}</span>
+                              <span>{product.sku}</span>
+                            </div>
+                            <h3
+                              onClick={() => { setQuickViewProduct(product); setQuickViewSize(product.sizes[0]); }}
+                              className="font-editorial text-xl text-obsidian font-semibold leading-snug cursor-pointer hover:text-champagne transition"
+                            >
+                              {product.name}
+                            </h3>
+                            <p className="text-xs text-charcoal/65 mt-1.5 line-clamp-1">{product.fabric}</p>
+                          </div>
+                        </div>
+
+                        <div className="px-5 pb-5 pt-2 border-t border-charcoal/5">
+                          <div className="flex items-baseline gap-2 mb-3">
+                            <span className="text-sm font-bold text-obsidian">{formatPKR(product.price)}</span>
+                            {product.comparePrice && (
+                              <span className="text-xs text-charcoal/45 line-through">{formatPKR(product.comparePrice)}</span>
+                            )}
+                          </div>
+                          <button
+                            disabled={product.stock === 0}
+                            onClick={() => addToCart(product)}
+                            className="w-full bg-obsidian text-ivory hover:bg-champagne hover:text-obsidian disabled:opacity-40 transition py-3 text-[11px] font-semibold tracking-[0.2em] uppercase"
+                          >
+                            {product.stock === 0 ? 'Sold Out' : 'Add to Shopping Bag'}
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Bridal & Groom Atelier Showcase */}
+              <section id="bridal-atelier" className="bg-obsidian text-ivory py-24 px-4 sm:px-8 border-t border-champagne/20">
+                <div className="max-w-7xl mx-auto grid lg:grid-cols-12 gap-12 items-center">
+                  <div className="lg:col-span-5 space-y-6">
+                    <p className="text-champagne text-xs tracking-[0.35em] uppercase">Private Appointments & Trousseau</p>
+                    <h2 className="font-editorial text-4xl sm:text-5xl leading-tight">
+                      The Royal Bridal & Groom Atelier
+                    </h2>
+                    <p className="text-ivory/75 text-sm leading-relaxed">
+                      Every bridal lehenga, tissue saree, and groom sherwani is hand-finished by master artisans in our Lahore atelier. Custom measurements, heirloom zardozi motifs, and bespoke wedding gift hampers delivered worldwide.
+                    </p>
+                    <div className="grid grid-cols-2 gap-4 pt-2 border-t border-white/10 text-xs">
+                      <div>
+                        <div className="text-champagne font-editorial text-2xl">480+ Hrs</div>
+                        <div className="text-ivory/60 uppercase tracking-wider text-[10px]">Hand Zardozi Per Bridal</div>
+                      </div>
+                      <div>
+                        <div className="text-champagne font-editorial text-2xl">100% Pure</div>
+                        <div className="text-ivory/60 uppercase tracking-wider text-[10px]">Mulberry Boski & Raw Silk</div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => { setSelectedCategory('Bridal & Sarees'); document.getElementById('catalog-section')?.scrollIntoView({ behavior: 'smooth' }); }}
+                      className="bg-champagne text-obsidian hover:bg-goldlight transition px-7 py-3.5 text-xs font-semibold tracking-[0.2em] uppercase"
+                    >
+                      View Bridal & Trousseau Pieces
+                    </button>
+                  </div>
+
+                  <div className="lg:col-span-7 grid sm:grid-cols-2 gap-6">
+                    <div className="border border-champagne/30 p-2">
+                      <img src={EDITORIAL_MEDIA.bridalFeature} alt="Bridal Couture" className="w-full h-96 object-cover" />
+                      <div className="pt-2 text-center text-[11px] uppercase tracking-widest text-champagne">Maharani Crimson Bridal</div>
+                    </div>
+                    <div className="border border-champagne/30 p-2 sm:mt-8">
+                      <img src={EDITORIAL_MEDIA.groomFeature} alt="Groom Couture" className="w-full h-96 object-cover" />
+                      <div className="pt-2 text-center text-[11px] uppercase tracking-widest text-champagne">Nawab Pure Boski & Jamawar</div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Complete Your Look Section */}
+              <section className="max-w-7xl mx-auto px-4 sm:px-8 py-20">
+                <div className="text-center max-w-2xl mx-auto mb-14">
+                  <p className="text-champagne text-xs tracking-[0.3em] uppercase mb-2">Stylist Pairings</p>
+                  <h2 className="font-editorial text-4xl sm:text-5xl text-obsidian">Complete Your Look</h2>
+                </div>
+
+                <div className="grid lg:grid-cols-2 gap-10">
+                  {COMPLETE_LOOK_BUNDLES.map(bundle => {
+                    const bundleItems = bundle.productIds.map(id => products.find(p => p.id === id)).filter(Boolean);
+                    const totalBundlePrice = bundleItems.reduce((s, p) => s + p.price, 0);
+                    return (
+                      <div key={bundle.id} className="bg-white border border-charcoal/15 overflow-hidden grid sm:grid-cols-12">
+                        <div className="sm:col-span-5 relative min-h-[300px]">
+                          <img src={bundle.heroImage} alt={bundle.title} className="w-full h-full object-cover" />
+                        </div>
+                        <div className="sm:col-span-7 p-6 flex flex-col justify-between">
+                          <div>
+                            <p className="text-champagne text-[10px] tracking-[0.22em] uppercase mb-1">{bundle.subtitle}</p>
+                            <h3 className="font-editorial text-2xl text-obsidian font-semibold mb-4">{bundle.title}</h3>
+                            <div className="space-y-3">
+                              {bundleItems.map(item => (
+                                <div key={item.id} className="flex items-center justify-between gap-3 border-b border-charcoal/10 pb-2">
+                                  <div className="flex items-center gap-3">
+                                    <img src={item.image} alt={item.name} className="w-11 h-11 object-cover" />
+                                    <div>
+                                      <div className="text-xs font-medium text-obsidian line-clamp-1">{item.name}</div>
+                                      <div className="text-[11px] text-charcoal/60">{formatPKR(item.price)}</div>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div className="pt-5 mt-4 flex items-center justify-between">
+                            <div>
+                              <div className="text-[10px] uppercase tracking-wider text-charcoal/55">Complete Ensemble</div>
+                              <div className="text-sm font-bold text-obsidian">{formatPKR(totalBundlePrice)}</div>
+                            </div>
+                            <button
+                              onClick={() => addBundleToCart(bundle.productIds)}
+                              className="bg-obsidian text-champagne hover:bg-champagne hover:text-obsidian transition px-4 py-2.5 text-[11px] font-semibold tracking-widest uppercase"
+                            >
+                              Add All 3 Pieces
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+            </main>
+          )}
+
+          {/* ===================================================================== */}
+          {/* VIEW 2: CUSTOMER ORDERS & WAYBILL TRACKING                            */}
+          {/* ===================================================================== */}
+          {activeView === 'orders' && (
+            <main className="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-8 py-14">
+              <div className="flex items-center justify-between border-b border-charcoal/15 pb-6 mb-8">
+                <div>
+                  <p className="text-champagne text-xs tracking-[0.28em] uppercase">Client Concierge</p>
+                  <h1 className="font-editorial text-4xl text-obsidian">Orders & Courier Tracking</h1>
+                </div>
+                <button onClick={() => setActiveView('store')} className="text-xs uppercase tracking-widest border border-obsidian px-4 py-2 hover:bg-obsidian hover:text-ivory transition">
+                  ← Continue Shopping
+                </button>
+              </div>
+
+              <div className="space-y-6">
+                {orders.map(order => (
+                  <div key={order.id} className="bg-white border border-charcoal/15 p-6 shadow-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-charcoal/10 pb-4 mb-4">
+                      <div>
+                        <span className="text-xs font-bold tracking-wider uppercase text-obsidian">{order.id}</span>
+                        <span className="text-xs text-charcoal/55 ml-3">{order.createdAt}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="bg-obsidian text-champagne text-[11px] tracking-widest uppercase px-3 py-1">
+                          {order.status}
+                        </span>
+                        <span className="text-sm font-bold">{formatPKR(order.total)}</span>
+                      </div>
+                    </div>
+
+                    <div className="grid sm:grid-cols-2 gap-4 text-xs text-charcoal/80 mb-4">
+                      <div>
+                        <strong className="uppercase tracking-wider text-obsidian block mb-1">Delivery Destination</strong>
+                        <div>{order.customer.name} ({order.customer.phone})</div>
+                        <div>{order.customer.address}, {order.customer.city}</div>
+                      </div>
+                      <div>
+                        <strong className="uppercase tracking-wider text-obsidian block mb-1">Logistics & Payment</strong>
+                        <div>Courier: <strong>{order.courier}</strong> • Waybill: <span className="font-mono text-obsidian">{order.trackingNumber}</span></div>
+                        <div>Payment: {order.paymentMethod}</div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 border-t border-charcoal/10 pt-3">
+                      {order.items.map((item, i) => (
+                        <div key={i} className="flex items-center justify-between text-xs">
+                          <div className="flex items-center gap-3">
+                            <img src={item.image} alt={item.name} className="w-10 h-10 object-cover" />
+                            <span>{item.name} <span className="text-charcoal/50">({item.size} × {item.qty})</span></span>
+                          </div>
+                          <span className="font-medium">{formatPKR(item.price * item.qty)}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </main>
+          )}
+
+          {/* ===================================================================== */}
+          {/* VIEW 3: ADMIN OPERATIONS SUITE (INVENTORY & ORDER DISPATCH)           */}
+          {/* ===================================================================== */}
+          {activeView === 'admin' && (
+            <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-8 py-14 space-y-12">
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-charcoal/15 pb-6">
+                <div>
+                  <p className="text-champagne text-xs tracking-[0.28em] uppercase">Maison Operations</p>
+                  <h1 className="font-editorial text-4xl text-obsidian">Admin Suite & Inventory Control</h1>
+                </div>
+                <div className="bg-obsidian text-champagne px-4 py-2 text-xs tracking-widest uppercase">
+                  Environment: {APP_CONFIG.DEMO_MODE ? 'DEMO_MODE (LocalStorage Adapter)' : 'LIVE PRODUCTION'}
+                </div>
+              </div>
+
+              {/* Order Fulfillment Table */}
+              <div className="bg-white border border-charcoal/15 p-6">
+                <h2 className="font-editorial text-2xl text-obsidian mb-4">Live Order Dispatch Queue</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-charcoal/15 uppercase tracking-wider text-charcoal/60">
+                        <th className="py-3">Order ID</th>
+                        <th className="py-3">Client & City</th>
+                        <th className="py-3">Courier & Waybill</th>
+                        <th className="py-3">Total</th>
+                        <th className="py-3">Fulfillment Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-charcoal/10">
+                      {orders.map(order => (
+                        <tr key={order.id}>
+                          <td className="py-3 font-semibold">{order.id}</td>
+                          <td className="py-3">{order.customer.name} — {order.customer.city}</td>
+                          <td className="py-3 font-mono">{order.courier} ({order.trackingNumber})</td>
+                          <td className="py-3 font-bold">{formatPKR(order.total)}</td>
+                          <td className="py-3">
+                            <select
+                              value={order.status}
+                              onChange={e => updateOrderStatus(order.id, e.target.value)}
+                              className="border border-charcoal/25 px-2.5 py-1.5 bg-ivory text-xs"
+                            >
+                              <option>Confirmed & Preparing</option>
+                              <option>Quality Checked & Packed</option>
+                              <option>Dispatched via Courier</option>
+                              <option>Out for Delivery</option>
+                              <option>Delivered</option>
+                            </select>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Product SKU & Stock Table */}
+              <div className="bg-white border border-charcoal/15 p-6">
+                <h2 className="font-editorial text-2xl text-obsidian mb-4">Catalog SKUs & Live Stock Levels</h2>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-charcoal/15 uppercase tracking-wider text-charcoal/60">
+                        <th className="py-3">Product</th>
+                        <th className="py-3">SKU</th>
+                        <th className="py-3">Category</th>
+                        <th className="py-3">Price</th>
+                        <th className="py-3">Available Stock</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-charcoal/10">
+                      {products.map(p => (
+                        <tr key={p.id}>
+                          <td className="py-3 flex items-center gap-3">
+                            <img src={p.image} alt={p.name} className="w-10 h-10 object-cover" />
+                            <span className="font-medium">{p.name}</span>
+                          </td>
+                          <td className="py-3 font-mono">{p.sku}</td>
+                          <td className="py-3">{p.category}</td>
+                          <td className="py-3 font-semibold">{formatPKR(p.price)}</td>
+                          <td className="py-3">
+                            <input
+                              type="number"
+                              min="0"
+                              value={p.stock}
+                              onChange={e => updateProductStock(p.id, e.target.value)}
+                              className="w-20 border border-charcoal/25 px-2 py-1 text-center"
+                            />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </main>
+          )}
+
+          {/* ===================================================================== */}
+          {/* VIEW 4: PRODUCTION DEPLOYMENT & GO-LIVE BLUEPRINT                     */}
+          {/* ===================================================================== */}
+          {activeView === 'blueprint' && (
+            <main className="flex-1 max-w-4xl mx-auto w-full px-4 sm:px-8 py-14 space-y-8">
+              <div className="border-b border-charcoal/15 pb-6">
+                <p className="text-champagne text-xs tracking-[0.28em] uppercase">Architecture Documentation</p>
+                <h1 className="font-editorial text-4xl text-obsidian">MAJOKA COLLECTION — Live Launch Guide</h1>
+              </div>
+
+              <div className="bg-white border border-charcoal/15 p-6 space-y-4 text-sm leading-relaxed">
+                <h2 className="font-editorial text-2xl text-obsidian">1. Instant Free Hosting (Today)</h2>
+                <p>This single <strong>index.html</strong> file requires zero build tools. Drag and drop this file onto <strong>Netlify Drop</strong>, <strong>Vercel</strong>, or upload to your <strong>Hostinger / cPanel public_html</strong> folder to make MAJOKA COLLECTION live immediately with your custom domain.</p>
+              </div>
+
+              <div className="bg-white border border-charcoal/15 p-6 space-y-4 text-sm leading-relaxed">
+                <h2 className="font-editorial text-2xl text-obsidian">2. Connecting Real Database (Supabase / PostgreSQL)</h2>
+                <p>When ready for multi-device live orders, create a free project at <strong>supabase.com</strong>, add your URL & Anon Key inside <code>APP_CONFIG.API_ENDPOINTS</code>, and set <code>DEMO_MODE: false</code>. All product SKUs (<code>MJK-MS-101</code>, etc.) and order structures match standard relational tables:</p>
+                <pre className="bg-obsidian text-ivory p-4 text-xs overflow-x-auto font-mono">
+{`CREATE TABLE products (
+  id TEXT PRIMARY KEY,
+  sku TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL,
+  price NUMERIC NOT NULL,
+  stock INTEGER DEFAULT 0,
+  image_url TEXT
+);
+
+CREATE TABLE orders (
+  id TEXT PRIMARY KEY,
+  customer_name TEXT NOT NULL,
+  customer_phone TEXT NOT NULL,
+  city TEXT NOT NULL,
+  address TEXT NOT NULL,
+  items JSONB NOT NULL,
+  total NUMERIC NOT NULL,
+  payment_method TEXT,
+  courier TEXT,
+  tracking_number TEXT,
+  status TEXT DEFAULT 'Confirmed & Preparing',
+  created_at TIMESTAMPTZ DEFAULT NOW()
+);`}
+                </pre>
+              </div>
+
+              <div className="bg-white border border-charcoal/15 p-6 space-y-3 text-sm leading-relaxed">
+                <h2 className="font-editorial text-2xl text-obsidian">3. Pakistani Payments & Courier APIs</h2>
+                <ul className="list-disc pl-5 space-y-1.5 text-charcoal/85">
+                  <li><strong>Payments:</strong> Connect PayFast Pakistan, JazzCash Merchant API, or EasyPaisa Open API via a serverless webhook endpoint to verify transactions before marking orders paid.</li>
+                  <li><strong>Couriers:</strong> Connect TCS, Leopards, TRAX, or PostEx merchant API keys to automatically generate real airway bills upon checkout.</li>
+                </ul>
+              </div>
+            </main>
+          )}
+
+          {/* ===================================================================== */}
+          {/* QUICK VIEW MODAL                                                      */}
+          {/* ===================================================================== */}
+          {quickViewProduct && (
+            <div className="fixed inset-0 z-50 bg-obsidian/80 backdrop-blur-sm flex items-center justify-center p-4">
+              <div className="bg-ivory max-w-3xl w-full grid md:grid-cols-2 border border-champagne/40 overflow-hidden shadow-2xl relative">
+                <button
+                  onClick={() => setQuickViewProduct(null)}
+                  className="absolute top-4 right-4 z-10 w-9 h-9 bg-obsidian text-ivory hover:bg-champagne hover:text-obsidian transition text-sm"
+                >
+                  ✕
+                </button>
+                <div className="h-96 md:h-auto bg-obsidian">
+                  <img src={quickViewProduct.image} alt={quickViewProduct.name} className="w-full h-full object-cover" />
+                </div>
+                <div className="p-8 flex flex-col justify-between space-y-6">
+                  <div>
+                    <div className="text-[11px] tracking-widest uppercase text-champagne mb-1">{quickViewProduct.category} • {quickViewProduct.sku}</div>
+                    <h3 className="font-editorial text-3xl text-obsidian font-semibold leading-tight">{quickViewProduct.name}</h3>
+                    <div className="text-lg font-bold text-obsidian mt-3">{formatPKR(quickViewProduct.price)}</div>
+                    <p className="text-xs text-charcoal/75 leading-relaxed mt-4">{quickViewProduct.description}</p>
+                    <div className="mt-4 pt-4 border-t border-charcoal/10 text-xs">
+                      <span className="font-semibold uppercase tracking-wider">Fabric & Craft:</span> {quickViewProduct.fabric}
+                    </div>
+
+                    <div className="mt-5">
+                      <div className="text-[11px] uppercase tracking-wider font-semibold mb-2">Select Size / Option</div>
+                      <div className="flex flex-wrap gap-2">
+                        {quickViewProduct.sizes.map(sz => (
+                          <button
+                            key={sz}
+                            onClick={() => setQuickViewSize(sz)}
+                            className={`px-3.5 py-2 text-xs border transition ${
+                              quickViewSize === sz ? 'bg-obsidian text-champagne border-obsidian font-semibold' : 'bg-white border-charcoal/20'
+                            }`}
+                          >
+                            {sz}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => { addToCart(quickViewProduct, quickViewSize); setQuickViewProduct(null); setCartOpen(true); }}
+                    className="w-full bg-obsidian text-champagne hover:bg-champagne hover:text-obsidian transition py-4 text-xs font-semibold tracking-[0.2em] uppercase"
+                  >
+                    Add To Shopping Bag
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ===================================================================== */}
+          {/* WISHLIST DRAWER                                                       */}
+          {/* ===================================================================== */}
+          {wishlistOpen && (
+            <div className="fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-xs flex justify-end">
+              <div className="bg-ivory w-full max-w-md h-full flex flex-col justify-between p-6 shadow-2xl">
+                <div>
+                  <div className="flex items-center justify-between border-b border-charcoal/15 pb-4 mb-6">
+                    <h3 className="font-editorial text-2xl text-obsidian">Saved Wishlist ({wishlist.length})</h3>
+                    <button onClick={() => setWishlistOpen(false)} className="text-sm px-2 py-1">✕</button>
+                  </div>
+                  <div className="space-y-4 overflow-y-auto max-h-[75vh]">
+                    {wishlist.length === 0 ? (
+                      <p className="text-xs text-charcoal/60">Your wishlist is currently empty.</p>
+                    ) : (
+                      wishlist.map(id => {
+                        const item = products.find(p => p.id === id);
+                        if (!item) return null;
+                        return (
+                          <div key={id} className="flex items-center justify-between gap-3 bg-white p-3 border border-charcoal/10">
+                            <div className="flex items-center gap-3">
+                              <img src={item.image} alt={item.name} className="w-14 h-16 object-cover" />
+                              <div>
+                                <div className="text-xs font-semibold text-obsidian">{item.name}</div>
+                                <div className="text-xs text-champagne font-bold mt-0.5">{formatPKR(item.price)}</div>
+                                <button
+                                  onClick={() => { addToCart(item); setWishlistOpen(false); setCartOpen(true); }}
+                                  className="text-[10px] uppercase tracking-widest underline mt-1.5"
+                                >
+                                  Move to Bag
+                                </button>
+                              </div>
+                            </div>
+                            <button onClick={() => toggleWishlist(id)} className="text-xs text-charcoal/45 hover:text-obsidian">✕</button>
+                          </div>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ===================================================================== */}
+          {/* SHOPPING BAG & CHECKOUT DRAWER                                        */}
+          {/* ===================================================================== */}
+          {cartOpen && (
+            <div className="fixed inset-0 z-50 bg-obsidian/75 backdrop-blur-xs flex justify-end">
+              <div className="bg-ivory w-full max-w-lg h-full flex flex-col justify-between p-6 overflow-y-auto shadow-2xl">
+                <div>
+                  <div className="flex items-center justify-between border-b border-charcoal/15 pb-4 mb-5">
+                    <h3 className="font-editorial text-2xl text-obsidian">
+                      {checkoutOpen ? 'Insured Checkout' : `Shopping Bag (${cart.reduce((s, i) => s + i.qty, 0)})`}
+                    </h3>
+                    <button onClick={() => { setCartOpen(false); setCheckoutOpen(false); }} className="text-sm px-2 py-1">✕</button>
+                  </div>
+
+                  {!checkoutOpen ? (
+                    <>
+                      {cart.length === 0 ? (
+                        <div className="py-20 text-center space-y-4">
+                          <p className="text-sm text-charcoal/60">Your MAJOKA shopping bag is empty.</p>
+                          <button onClick={() => setCartOpen(false)} className="bg-obsidian text-champagne px-6 py-3 text-xs uppercase tracking-widest">
+                            Explore Boutique
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="space-y-4">
+                          {cart.map((item, idx) => (
+                            <div key={`${item.id}-${item.size}`} className="flex gap-4 bg-white p-3 border border-charcoal/10">
+                              <img src={item.image} alt={item.name} className="w-16 h-20 object-cover" />
+                              <div className="flex-1">
+                                <div className="text-xs font-semibold text-obsidian">{item.name}</div>
+                                <div className="text-[11px] text-charcoal/55 mt-0.5">Option: {item.size} • {item.sku}</div>
+                                <div className="text-xs font-bold text-obsidian mt-1">{formatPKR(item.price * item.qty)}</div>
+                                <div className="flex items-center gap-3 mt-2">
+                                  <button
+                                    onClick={() => setCart(prev => prev.map((c, i) => i === idx ? { ...c, qty: Math.max(1, c.qty - 1) } : c))}
+                                    className="w-6 h-6 border border-charcoal/20 text-xs"
+                                  >-</button>
+                                  <span className="text-xs font-semibold">{item.qty}</span>
+                                  <button
+                                    onClick={() => setCart(prev => prev.map((c, i) => i === idx ? { ...c, qty: c.qty + 1 } : c))}
+                                    className="w-6 h-6 border border-charcoal/20 text-xs"
+                                  >+</button>
+                                  <button
+                                    onClick={() => setCart(prev => prev.filter((_, i) => i !== idx))}
+                                    className="ml-auto text-[10px] uppercase tracking-wider text-charcoal/50 hover:text-red-700"
+                                  >Remove</button>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+
+                          {/* Privilege Code Box */}
+                          <div className="pt-3">
+                            <div className="flex gap-2">
+                              <input
+                                type="text"
+                                value={promoInput}
+                                onChange={e => setPromoInput(e.target.value)}
+                                placeholder="Privilege Code (e.g. MAJOKA10)"
+                                className="flex-1 bg-white border border-charcoal/20 px-3 py-2 text-xs uppercase"
+                              />
+                              <button onClick={handleApplyPromo} className="bg-obsidian text-ivory px-4 py-2 text-xs uppercase tracking-wider">
+                                Apply
+                              </button>
+                            </div>
+                            {appliedPromo && (
+                              <div className="text-[11px] text-emerald-800 mt-1.5">
+                                Applied <strong>{appliedPromo.code}</strong>: {appliedPromo.label}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    /* Checkout Form */
+                    <form id="checkout-form" onSubmit={handlePlaceOrder} className="space-y-4 text-xs">
+                      <div>
+                        <label className="block uppercase tracking-wider font-semibold mb-1">Full Name *</label>
+                        <input required type="text" value={checkoutForm.name} onChange={e => setCheckoutForm({ ...checkoutForm, name: e.target.value })} placeholder="e.g. Hamza Tariq" className="w-full bg-white border border-charcoal/20 p-2.5" />
+                      </div>
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block uppercase tracking-wider font-semibold mb-1">Mobile Number *</label>
+                          <input required type="tel" value={checkoutForm.phone} onChange={e => setCheckoutForm({ ...checkoutForm, phone: e.target.value })} placeholder="+92 300 1234567" className="w-full bg-white border border-charcoal/20 p-2.5" />
+                        </div>
+                        <div>
+                          <label className="block uppercase tracking-wider font-semibold mb-1">City *</label>
+                          <select value={checkoutForm.city} onChange={e => setCheckoutForm({ ...checkoutForm, city: e.target.value })} className="w-full bg-white border border-charcoal/20 p-2.5">
+                            <option>Lahore</option>
+                            <option>Karachi</option>
+                            <option>Islamabad</option>
+                            <option>Rawalpindi</option>
+                            <option>Faisalabad</option>
+                            <option>Multan</option>
+                            <option>Peshawar</option>
+                            <option>Sialkot</option>
+                          </select>
+                        </div>
+                      </div>
+                      <div>
+                        <label className="block uppercase tracking-wider font-semibold mb-1">Complete Street Address *</label>
+                        <textarea required rows="2" value={checkoutForm.address} onChange={e => setCheckoutForm({ ...checkoutForm, address: e.target.value })} placeholder="House #, Street, Sector / Phase" className="w-full bg-white border border-charcoal/20 p-2.5"></textarea>
+                      </div>
+                      <div>
+                        <label className="block uppercase tracking-wider font-semibold mb-1">Courier Service</label>
+                        <select value={checkoutForm.courierId} onChange={e => setCheckoutForm({ ...checkoutForm, courierId: e.target.value })} className="w-full bg-white border border-charcoal/20 p-2.5">
+                          {APP_CONFIG.COURIERS.map(c => (
+                            <option key={c.id} value={c.id}>{c.name} ({c.eta}) — {formatPKR(c.flatRate)}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div>
+                        <label className="block uppercase tracking-wider font-semibold mb-1">Payment Method</label>
+                        <div className="space-y-2">
+                          {APP_CONFIG.PAYMENT_PROVIDERS.map(pm => (
+                            <label key={pm.id} className="flex items-center justify-between bg-white border border-charcoal/20 p-2.5 cursor-pointer">
+                              <span className="flex items-center gap-2">
+                                <input type="radio" name="payment" checked={checkoutForm.paymentId === pm.id} onChange={() => setCheckoutForm({ ...checkoutForm, paymentId: pm.id })} />
+                                <span className="font-medium">{pm.name}</span>
+                              </span>
+                              <span className="text-[10px] uppercase tracking-wider text-champagne font-semibold">{pm.badge}</span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </form>
+                  )}
+                </div>
+
+                {cart.length > 0 && (
+                  <div className="border-t border-charcoal/15 pt-4 mt-6 space-y-2 text-xs">
+                    <div className="flex justify-between"><span>Subtotal</span><span>{formatPKR(cartSubtotal)}</span></div>
+                    {promoDiscount > 0 && <div className="flex justify-between text-emerald-800"><span>Privilege Discount</span><span>-{formatPKR(promoDiscount)}</span></div>}
+                    <div className="flex justify-between"><span>Insured Shipping</span><span>{shippingFee === 0 ? 'COMPLIMENTARY' : formatPKR(shippingFee)}</span></div>
+                    <div className="flex justify-between text-base font-bold text-obsidian pt-2 border-t border-charcoal/10">
+                      <span>Total Payable</span><span>{formatPKR(grandTotal)}</span>
+                    </div>
+
+                    {!checkoutOpen ? (
+                      <button
+                        onClick={() => setCheckoutOpen(true)}
+                        className="w-full mt-3 bg-obsidian text-champagne hover:bg-champagne hover:text-obsidian transition py-4 text-xs font-semibold tracking-[0.2em] uppercase"
+                      >
+                        Proceed To Insured Checkout
+                      </button>
+                    ) : (
+                      <div className="flex gap-2 mt-3">
+                        <button type="button" onClick={() => setCheckoutOpen(false)} className="border border-charcoal/30 px-4 py-3.5 text-xs uppercase tracking-wider">
+                          ← Bag
+                        </button>
+                        <button type="submit" form="checkout-form" className="flex-1 bg-champagne text-obsidian hover:bg-goldlight transition py-3.5 text-xs font-bold tracking-[0.2em] uppercase">
+                          Confirm Order
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Luxury Footer */}
+          <footer className="bg-obsidian text-ivory/75 border-t border-champagne/25 py-16 px-4 sm:px-8 mt-auto">
+            <div className="max-w-7xl mx-auto grid sm:grid-cols-2 lg:grid-cols-4 gap-10 text-xs">
+              <div>
+                <div className="font-editorial text-2xl tracking-[0.2em] text-ivory font-semibold">MAJOKA</div>
+                <div className="text-[9px] tracking-[0.35em] uppercase text-champagne mb-4">COLLECTION</div>
+                <p className="leading-relaxed text-ivory/60">
+                  Bespoke Pakistani couture, Italian wool tailoring, bridal heirlooms, haute perfumery & fine leather accessories.
+                </p>
+              </div>
+              <div>
+                <div className="text-ivory font-semibold uppercase tracking-widest mb-3">Flagship Ateliers</div>
+                <ul className="space-y-2 text-ivory/60">
+                  <li>MM Alam Road, Gulberg III, Lahore</li>
+                  <li>F-7 Markaz, Jinnah Super, Islamabad</li>
+                  <li>Clifton Block 4, Karachi</li>
+                </ul>
+              </div>
+              <div>
+                <div className="text-ivory font-semibold uppercase tracking-widest mb-3">Client Services</div>
+                <ul className="space-y-2 text-ivory/60">
+                  <li><button onClick={() => setActiveView('orders')} className="hover:text-champagne">Track Your Order</button></li>
+                  <li><button onClick={() => setActiveView('admin')} className="hover:text-champagne">Maison Admin Suite</button></li>
+                  <li><button onClick={() => setActiveView('blueprint')} className="hover:text-champagne">Live Deployment Guide</button></li>
+                </ul>
+              </div>
+              <div>
+                <div className="text-ivory font-semibold uppercase tracking-widest mb-3">Private Concierge</div>
+                <p className="text-ivory/60 mb-2">{APP_CONFIG.SUPPORT_PHONE}</p>
+                <p className="text-ivory/60">{APP_CONFIG.SUPPORT_EMAIL}</p>
+              </div>
+            </div>
+            <div className="max-w-7xl mx-auto border-t border-white/10 mt-12 pt-6 flex flex-wrap justify-between text-[11px] text-ivory/45">
+              <span>© 2026 MAJOKA COLLECTION. All Rights Reserved.</span>
+              <span>{APP_CONFIG.TAGLINE}</span>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<MajokaStorefront />);
+  </script>
+</body>
+</html>
